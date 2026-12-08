@@ -1,0 +1,83 @@
+<a class="back" routerLink="/history"><app-icon name="prev" /> All saved experiments</a>
+
+@if (error(); as message) {
+  <div class="alert" role="alert"><app-icon name="alert" /><p>{{ message }}</p></div>
+}
+
+@if (experiment(); as exp) {
+  <div class="head">
+    <h1>{{ exp.original.display_name }}, {{ describe(exp.transform) }}</h1>
+    <p class="muted">Saved {{ exp.saved_at | date: 'medium' }}. Created {{ exp.created_at | date: 'medium' }}.</p>
+  </div>
+
+  <div class="layout">
+    <section class="panel instrument" aria-label="Comparison">
+      <app-compare-viewer [original]="exp.original" [baseline]="exp.baseline" [experiment]="exp" [rows]="rows()" [(selected)]="selected" />
+    </section>
+
+    <div class="side">
+      <section class="panel" aria-labelledby="results-title">
+        <div class="panel-head"><span class="tile-icon"><app-icon name="detect" /></span><h2 id="results-title">Results</h2></div>
+        <div class="panel-body">
+          <app-results-panel [baseline]="exp.baseline" [experiment]="exp" [rows]="rows()" [(selected)]="selected" />
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="notes-title">
+        <div class="panel-head"><span class="tile-icon"><app-icon name="file" /></span><h2 id="notes-title">Notes</h2></div>
+        <div class="panel-body"><p class="notes" [class.muted]="!exp.notes">{{ exp.notes || 'No notes were added.' }}</p></div>
+      </section>
+
+      <section class="panel" aria-labelledby="integrity-title">
+        <div class="panel-head"><span class="tile-icon"><app-icon name="integrity" /></span><h2 id="integrity-title">Integrity references for this image</h2></div>
+        <div class="panel-body">
+        @for (ref of references(); track ref.id) {
+          <div class="ref">
+            <p><strong>{{ ref.label }}</strong></p>
+            <p class="hash muted">{{ ref.sha256 }}</p>
+            @for (check of ref.checks; track check.id) {
+              <p class="check">
+                <span [class]="'badge ' + check.result">
+                  <app-icon [name]="check.result === 'match' ? 'check' : 'alert'" />
+                  {{ check.result === 'match' ? 'Match' : 'Mismatch' }}
+                </span>
+                {{ check.candidate_name }}, <span class="muted">{{ check.created_at | date: 'short' }}</span>
+              </p>
+            } @empty {
+              <p class="note">No files checked against it yet.</p>
+            }
+          </div>
+        } @empty {
+          @if (referencesLoaded()) {
+            <p class="muted">No reference was registered from this image. <a routerLink="/integrity">Open Integrity</a></p>
+          } @else if (referencesError(); as message) {
+            <p class="muted" role="alert">Could not load integrity references. {{ message }}</p>
+          } @else {
+            <p class="muted" role="status">Loading integrity references…</p>
+          }
+        }
+        <p class="note">
+          Original SHA-256 <span class="hash">{{ exp.original.sha256 }}</span>
+        </p>
+        </div>
+      </section>
+
+      <button type="button" class="btn btn-danger" (click)="openConfirm()"><app-icon name="trash" /> Delete experiment</button>
+    </div>
+  </div>
+
+  <dialog #confirm aria-labelledby="confirm-title" (cancel)="onCancel($event)">
+    <span class="dialog-icon"><app-icon name="trash" /></span>
+    <h2 id="confirm-title">Delete this experiment?</h2>
+    <p>
+      The transformed copy and its detection result are removed. The original image and its baseline detection are
+      kept while another experiment still uses them. Integrity references and their check history are always kept.
+    </p>
+    <div class="actions">
+      <button type="button" class="btn" [disabled]="deleting()" (click)="closeConfirm()">Keep it</button>
+      <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="remove()">
+        <app-icon name="trash" /> Delete experiment
+      </button>
+    </div>
+  </dialog>
+}

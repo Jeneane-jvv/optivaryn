@@ -1,0 +1,125 @@
+<div class="toolbar">
+  @if (experiment()) {
+    <div class="segmented view-mode" role="radiogroup" aria-label="Comparison view">
+      <label>
+        <input type="radio" name="view-mode" [checked]="mode() === 'slider'" (change)="setMode('slider')" />
+        <app-icon name="slider" /> Before / after
+      </label>
+      <label>
+        <input type="radio" name="view-mode" [checked]="mode() === 'side'" (change)="setMode('side')" />
+        <app-icon name="sideBySide" /> Side by side
+      </label>
+    </div>
+  }
+  @if (baseline()) {
+    <label class="toggle">
+      <input type="checkbox" [checked]="showBoxes()" (change)="onToggleBoxes($event)" />
+      Show detection boxes
+    </label>
+  }
+</div>
+
+<ng-template #plate let-media let-run="run" let-side="side" let-caption="caption">
+  <figure class="specimen">
+    <div class="holder" [style.width]="'min(100%, calc(64vh * ' + media.width / media.height + '))'">
+      <span class="ruler-x mono" aria-hidden="true">{{ media.width }} px</span>
+      <span class="ruler-y mono" aria-hidden="true">{{ media.height }} px</span>
+      <div class="stage" [style.aspect-ratio]="media.width + ' / ' + media.height">
+        <img [src]="preview(media.id)" [alt]="caption + ': ' + media.display_name" />
+        @if (run && showBoxes()) {
+          <app-detection-overlay
+            [width]="media.width"
+            [height]="media.height"
+            [detections]="run.detections"
+            [rows]="rows()"
+            [side]="side"
+            [(selected)]="selected"
+          />
+        }
+        <i class="mark tl"></i><i class="mark tr"></i><i class="mark bl"></i><i class="mark br"></i>
+      </div>
+    </div>
+    <figcaption>{{ caption }}</figcaption>
+  </figure>
+</ng-template>
+
+@if (experiment(); as exp) {
+  @if (mode() === 'slider') {
+    <figure class="specimen">
+      <div class="holder" [style.width]="'min(100%, calc(64vh * ' + original().width / original().height + '))'">
+        <span class="ruler-x mono" aria-hidden="true">{{ original().width }} px</span>
+        <span class="ruler-y mono" aria-hidden="true">{{ original().height }} px</span>
+        <div class="stage compare" [style.aspect-ratio]="ratio()">
+          <div class="layer">
+            <img [src]="preview(exp.derived.id)" [alt]="afterLabel() + ': ' + exp.derived.display_name" />
+            @if (showBoxes()) {
+              <app-detection-overlay
+                [width]="exp.derived.width"
+                [height]="exp.derived.height"
+                [detections]="exp.experiment.detections"
+                [rows]="rows()"
+                side="experiment"
+                [(selected)]="selected"
+              />
+            }
+          </div>
+          <div class="layer" [style.clip-path]="clip()">
+            <img [src]="preview(exp.original.id)" [alt]="'Before: ' + exp.original.display_name" />
+            @if (showBoxes()) {
+              <app-detection-overlay
+                [width]="exp.original.width"
+                [height]="exp.original.height"
+                [detections]="exp.baseline.detections"
+                [rows]="rows()"
+                side="baseline"
+                [(selected)]="selected"
+              />
+            }
+          </div>
+          <div class="scanline" [style.left.%]="position()" aria-hidden="true"></div>
+          <span class="corner-tag before">Before</span>
+          <span class="corner-tag after">{{ afterLabel() }}</span>
+          <i class="mark tl"></i><i class="mark tr"></i><i class="mark bl"></i><i class="mark br"></i>
+        </div>
+        <input
+          class="slider"
+          type="range"
+          min="0"
+          max="100"
+          [value]="position()"
+          (input)="onSlide($event)"
+          aria-label="Comparison position"
+          [attr.aria-valuetext]="position() + '% of the original shown'"
+        />
+      </div>
+    </figure>
+  } @else {
+    <div class="pair">
+      <ng-container
+        [ngTemplateOutlet]="plate"
+        [ngTemplateOutletContext]="{ $implicit: exp.original, run: exp.baseline, side: 'baseline', caption: 'Before' }"
+      />
+      <ng-container
+        [ngTemplateOutlet]="plate"
+        [ngTemplateOutletContext]="{ $implicit: exp.derived, run: exp.experiment, side: 'experiment', caption: afterLabel() }"
+      />
+    </div>
+  }
+} @else {
+  <ng-container
+    [ngTemplateOutlet]="plate"
+    [ngTemplateOutletContext]="{ $implicit: original(), run: baseline(), side: 'baseline', caption: 'Original' }"
+  />
+}
+
+@if (baseline() && showBoxes()) {
+  <ul class="legend" aria-label="Box styles">
+    @if (experiment()) {
+      <li><i class="swatch matched"></i>Matched</li>
+      <li><i class="swatch lost"></i>Not detected after</li>
+      <li><i class="swatch new"></i>Newly detected</li>
+    } @else {
+      <li><i class="swatch matched"></i>Detected</li>
+    }
+  </ul>
+}

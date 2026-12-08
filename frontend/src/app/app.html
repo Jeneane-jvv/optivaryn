@@ -1,0 +1,56 @@
+<a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" routerLink="/lab" aria-label="Optivaryn, Lab">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="mark-aurora" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3b82f6" />
+          <stop offset="0.55" stop-color="#8b5cf6" />
+          <stop offset="1" stop-color="#d946ef" />
+        </linearGradient>
+      </defs>
+      <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+      <circle cx="12" cy="12" r="3.5" />
+    </svg>
+    <span class="wordmark">Optivaryn</span>
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    @for (d of destinations; track d.path) {
+      <a [routerLink]="d.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <app-icon [name]="d.icon" />
+        <span>{{ d.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <p class="chip model" [class.ok]="modelStatus() === 'ready'" [class.warn]="modelStatus() === 'unavailable' || modelStatus() === 'offline'" role="status">
+    <i class="dot" aria-hidden="true"></i>{{ modelStatusText[modelStatus()] }}
+  </p>
+</header>
+
+<main #main id="main" class="main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  @if (demoAvailable()) {
+    <details class="demo">
+      <summary>Watch Demo</summary>
+      <video
+        controls
+        playsinline
+        preload="none"
+        aria-label="Optivaryn screenshot walkthrough"
+        src="/optivaryn-demo.mp4"
+      >
+        <a href="/optivaryn-demo.mp4">Download the Optivaryn demonstration</a>
+      </video>
+    </details>
+  }
+  <p><strong>Optivaryn — Visual Intelligence &amp; Reliability Laboratory.</strong></p>
+  <p>Analyse. Experiment. Compare. Verify. <span class="version">Version 0.1.0.</span></p>
+  <p>© 2026 Jeneane Jansen van Vuuren. All rights reserved.</p>
+  <p><a href="/icon-licenses.txt">Third-party icon licences</a></p>
+</footer>

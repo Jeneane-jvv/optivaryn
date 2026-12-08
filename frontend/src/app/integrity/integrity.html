@@ -1,0 +1,169 @@
+<h1 class="visually-hidden">Integrity</h1>
+
+<div class="layout">
+  <section class="panel" aria-labelledby="register-title">
+    <div class="panel-head"><span class="tile-icon"><app-icon name="integrity" /></span><h2 id="register-title">Register a trusted reference</h2></div>
+    <div class="panel-body">
+    <p class="muted">Record the SHA-256 of a file you trust, then check other copies against it byte for byte.</p>
+
+    <label class="field">
+      <span>Label</span>
+      <input type="text" maxlength="120" [value]="label()" (input)="label.set(text($event))" placeholder="For example: Camera 2 export, 6 Dec" />
+    </label>
+
+    <div class="field">
+      <span class="field-label" id="source-label">Source</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="source-label">
+        <label>
+          <input type="radio" name="source" [checked]="source() === 'lab'" [disabled]="!lab.media()" (change)="setSource('lab')" />
+          Lab image
+        </label>
+        <label>
+          <input type="radio" name="source" [checked]="source() === 'upload'" (change)="setSource('upload')" />
+          Upload
+        </label>
+        <label>
+          <input type="radio" name="source" [checked]="source() === 'hash'" (change)="setSource('hash')" />
+          Paste hash
+        </label>
+      </div>
+    </div>
+
+    @switch (source()) {
+      @case ('lab') {
+        @if (lab.media(); as media) {
+          <p class="source-detail">{{ media.display_name }}<br /><span class="hash muted">{{ media.sha256 }}</span></p>
+        }
+      }
+      @case ('upload') {
+        <label class="btn btn-block">
+          <app-icon name="upload" /> {{ file()?.name ?? 'Choose a JPEG or PNG' }}
+          <input class="visually-hidden" type="file" accept="image/jpeg,image/png" (change)="onSourceFile($event)" />
+        </label>
+        <p class="note">The image is stored unchanged and its original bytes are hashed.</p>
+      }
+      @case ('hash') {
+        <label class="field">
+          <span>SHA-256 (64 hexadecimal characters)</span>
+          <input type="text" class="mono" spellcheck="false" autocomplete="off" maxlength="64" [value]="hash()" (input)="hash.set(text($event))" />
+        </label>
+      }
+    }
+
+    <button type="button" class="btn btn-primary btn-block" [disabled]="!canRegister()" (click)="register()">
+      <app-icon name="integrity" /> Register reference
+    </button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="refs-title">
+    <div class="panel-head"><span class="tile-icon"><app-icon name="history" /></span><h2 id="refs-title">References</h2></div>
+    <div class="panel-body">
+    @if (error(); as message) {
+      <div class="alert" role="alert"><app-icon name="alert" /><p>{{ message }}</p></div>
+    }
+    @if (listError(); as message) {
+      <div class="alert" role="alert"><app-icon name="alert" /><p>Could not load references. {{ message }}</p></div>
+      <button type="button" class="btn btn-sm" (click)="refresh()">Retry loading references</button>
+    } @else if (!loaded()) {
+      <p class="muted" role="status">Loading references…</p>
+    }
+    @if (loaded() && !references().length) {
+      <p class="muted">No references yet. Register one to start verifying files.</p>
+    }
+    <ul class="refs">
+      @for (ref of references(); track ref.id) {
+        <li>
+          <button type="button" class="ref" [attr.aria-pressed]="selected()?.id === ref.id" (click)="select(ref.id)">
+            <span class="tile-icon"><app-icon [name]="ref.source_media_id ? 'file' : 'integrity'" /></span>
+            <span class="ref-text">
+              <span class="ref-label">{{ ref.label }}</span>
+              <span class="hash muted">{{ ref.sha256 }}</span>
+              <span class="note">{{ ref.created_at | date: 'medium' }}, {{ ref.source_media_id ? 'from an uploaded image' : 'pasted hash' }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+    </div>
+  </section>
+
+  <section class="panel verify" aria-labelledby="verify-title">
+    <div class="panel-head">
+      <span class="tile-icon"><app-icon name="file" /></span><h2 id="verify-title">Verify a file</h2>
+      @if (selected(); as ref) {
+        <span class="badge against">Against {{ ref.label }}</span>
+      }
+    </div>
+    <div class="panel-body">
+    @if (selected(); as ref) {
+      <label
+        class="drop"
+        [class.dragging]="dragging()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="dragging.set(false)"
+        (drop)="onDrop($event)"
+      >
+        <span class="tile-icon"><app-icon name="upload" /></span>
+        <span class="drop-title">Drop a file to verify</span>
+        <span class="note">Any file up to 10 MB. It is hashed as it uploads and is not stored.</span>
+        <span class="btn btn-sm select"><app-icon name="file" /> Select file</span>
+        <input #verifyInput class="visually-hidden" type="file" [disabled]="busy() !== null || loadingReference()" (change)="onVerifyFile($event)" />
+      </label>
+
+      <div aria-live="polite">
+        @if (busy() === 'verify') {
+          <p class="muted">Hashing the file…</p>
+        }
+        @if (result(); as r) {
+          <div class="verdict" [class.match]="r.result === 'match'" [class.mismatch]="r.result === 'mismatch'">
+            <span class="verdict-icon"><app-icon [name]="r.result === 'match' ? 'check' : 'alert'" /></span>
+            <p class="verdict-head">{{ r.result === 'match' ? 'MATCH' : 'MISMATCH' }}</p>
+            <p class="verdict-text">
+              @if (r.result === 'match') {
+                The file is byte-identical to the reference.
+              } @else {
+                The file bytes differ from the reference. This does not by itself show deliberate tampering.
+              }
+            </p>
+            <dl class="hashes">
+              <dt>Reference</dt><dd class="hash">{{ r.reference_sha256 }}</dd>
+              <dt>File</dt><dd class="hash">{{ r.candidate_sha256 }}</dd>
+              <dt>Size</dt><dd class="mono">{{ r.candidate_size | number }} bytes</dd>
+            </dl>
+          </div>
+        }
+      </div>
+
+      <h3>Checks against this reference</h3>
+      @if (ref.checks.length) {
+        <table class="data">
+          <thead><tr><th scope="col">File</th><th scope="col">Result</th><th scope="col">When</th></tr></thead>
+          <tbody>
+            @for (check of ref.checks; track check.id) {
+              <tr>
+                <td class="file">{{ check.candidate_name }}</td>
+                <td>
+                  <span [class]="'badge ' + check.result">
+                    <app-icon [name]="check.result === 'match' ? 'check' : 'alert'" />
+                    {{ check.result === 'match' ? 'Match' : 'Mismatch' }}
+                  </span>
+                </td>
+                <td class="muted">{{ check.created_at | date: 'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="muted">No files checked yet.</p>
+      }
+    } @else {
+      <div class="empty-state">
+        <div class="stack" aria-hidden="true"><i></i><i></i><span class="tile-icon"><app-icon name="integrity" /></span></div>
+        <p class="empty-title">Select a reference</p>
+        <p>Choose a trusted reference from the list, then drop a file here to compare it byte for byte.</p>
+      </div>
+    }
+    </div>
+  </section>
+</div>

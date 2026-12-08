@@ -1,0 +1,674 @@
+/* IBM Plex (SIL Open Font License 1.1, public/fonts/OFL-IBM-Plex.txt). Latin-1 subsets. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/IBMPlexSans-Regular-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/IBMPlexSans-Medium-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/IBMPlexSans-SemiBold-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-Regular-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-Medium-Latin1.woff2') format('woff2');
+}
+
+:root {
+  /* Aurora Vision (spec 4.1): ice-white and lavender surfaces, aurora accents. */
+  --bg: #f4f7ff; /* ice white */
+  --shell: #f1f2fe; /* outer card shells: titles sit here */
+  --well: #eef0fd; /* recessed areas: tracks, tallies, specimen field */
+  --lavender: #e8e7fc;
+  --surface: #ffffff; /* raised inner cards */
+  --border: #e2e4f6; /* decorative separation only */
+  --border-control: #737bad; /* input boundaries: >= 3.3:1 on every surface (WCAG 1.4.11) */
+
+  /* Text: >= 4.9:1 on every surface. */
+  --text: #172554; /* deep sapphire */
+  --text-2: #3b4675;
+  --muted: #5a6391;
+
+  /* Interactive colour: royal indigo deepened to 5.2:1 for text and focus. */
+  --accent: #4f46e5;
+
+  /* Palette colours that fail as text on white: gradients, rings and decoration only. */
+  --blue: #3b82f6;
+  --indigo: #6366f1;
+  --violet: #8b5cf6;
+  --pink: #d946ef;
+  --cyan: #06e6f5;
+  --mint: #2dd4bf;
+
+  /* Status, text-safe on light surfaces and on their own 12% tints. */
+  --success: #0d6b63;
+  --warning: #9a4a06;
+  --error: #b91c1c;
+
+  /* Detection status in tables and badges (the overlay on the photo uses the neon set). */
+  --st-matched: #155e75;
+  --st-lost: #9a4a06;
+  --st-new: #86198f;
+
+  --aurora: linear-gradient(110deg, var(--blue), var(--indigo) 35%, var(--violet) 65%, var(--pink));
+  --aurora-soft: linear-gradient(135deg, rgb(59 130 246 / 0.14), rgb(139 92 246 / 0.14) 60%, rgb(217 70 239 / 0.12));
+  /* Primary actions carry white text, so their stops are deepened (white >= 5.1:1 throughout). */
+  --gradient-primary: linear-gradient(110deg, #2563eb, #4f46e5 55%, #7c3aed);
+  --ring: 0 0 0 3px rgb(99 102 241 / 0.22);
+  --shadow-sm: 0 1px 2px rgb(23 37 84 / 0.07), 0 1px 1px rgb(23 37 84 / 0.04);
+  --card-shadow: 0 1px 2px rgb(23 37 84 / 0.05), 0 12px 32px -18px rgb(55 48 163 / 0.25);
+  --lift: 0 1px 2px rgb(23 37 84 / 0.06), 0 24px 48px -22px rgb(79 70 229 / 0.42);
+
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 20px;
+  --tap: 44px;
+  --topbar: 64px;
+  --tabbar: 64px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* A faint aurora at the top of the page; the rest stays calm ice white. */
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(900px 400px at 6% -140px, rgb(59 130 246 / 0.18), transparent 70%),
+    radial-gradient(800px 380px at 52% -180px, rgb(139 92 246 / 0.15), transparent 70%),
+    radial-gradient(700px 360px at 100% -140px, rgb(217 70 239 / 0.11), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
+  color: var(--text);
+  font: 400 15px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+h1 { font-size: 1.875rem; letter-spacing: -0.03em; }
+h2 { font-size: 1.0625rem; }
+h3 { font-size: 0.9375rem; }
+
+p { margin: 0; }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--text); }
+
+img { display: block; max-width: 100%; }
+
+:focus-visible,
+label:has(input[type="file"]:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted { color: var(--muted); }
+
+.hash {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Cards: a lavender shell holds the title; content sits on a raised white card inside. --- */
+
+.panel {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  padding: 6px;
+  background: var(--shell);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--card-shadow);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 8px;
+}
+.panel-head p { font-size: 0.8125rem; color: var(--muted); }
+.panel-body {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+}
+.panel-foot {
+  padding: 4px 12px 8px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* The card holding the workflow's next step: an aurora edge, a tinted shell and a lifted shadow. */
+.panel.current {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ebeafe, var(--shell) 120px) padding-box, var(--aurora) border-box;
+  box-shadow: var(--lift);
+}
+
+/* The comparison instrument: always aurora-edged, the visual centre of the lab. */
+.panel.instrument {
+  border: 1.5px solid transparent;
+  background: linear-gradient(180deg, #ffffff, #f6f5ff) padding-box, var(--aurora) border-box;
+  box-shadow: 0 1px 2px rgb(23 37 84 / 0.06), 0 30px 60px -30px rgb(79 70 229 / 0.5);
+  padding: 8px 16px 16px;
+  gap: 12px;
+}
+.panel.instrument .panel-head { padding: 10px 0 0; }
+
+/* Icon tiles: rounded squares that anchor titles, banners, attachments and empty states. */
+.tile-icon,
+.step-number {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--accent);
+}
+.tile-icon app-icon { width: 18px; height: 18px; }
+
+/* Lab steps are a real sequence, so they carry their number. */
+.step-number {
+  font: 500 0.8125rem var(--mono);
+  color: var(--text-2);
+}
+.current .step-number {
+  border: 1.5px solid transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--aurora) border-box;
+  color: var(--accent);
+}
+.step-number.done {
+  border-color: transparent;
+  background: var(--gradient-primary);
+  color: #fff;
+  box-shadow: 0 6px 14px -6px rgb(79 70 229 / 0.7);
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  border: 1px solid #d5d8f0;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font: 500 0.9375rem var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s, transform 0.15s;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: var(--ring);
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn app-icon { color: var(--accent); }
+
+.btn-primary {
+  background: var(--gradient-primary);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 10px 24px -10px rgb(79 70 229 / 0.75);
+}
+.btn-primary app-icon { color: #fff; }
+.btn-primary:hover:not(:disabled) {
+  border-color: transparent;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 14px 30px -10px rgb(124 58 237 / 0.8);
+}
+.btn-primary:disabled { box-shadow: none; }
+
+/* Soft buttons: tinted, borderless; their text names the action. */
+.btn-soft {
+  border-color: transparent;
+  background: #ecedfd;
+  box-shadow: none;
+  color: #4338ca;
+}
+.btn-soft:hover:not(:disabled) { background: #e2e3fc; border-color: transparent; color: #4338ca; }
+.btn-danger,
+.btn-danger app-icon { color: var(--error); }
+.btn-danger { border-color: transparent; background: #fde9e9; box-shadow: none; }
+.btn-danger:hover:not(:disabled) { border-color: transparent; background: #fbdada; color: var(--error); box-shadow: 0 0 0 3px rgb(185 28 28 / 0.15); }
+
+.btn-sm { min-height: 36px; padding: 0 12px; font-size: 0.8125rem; border-radius: 8px; }
+.btn-block { width: 100%; }
+
+/* --- Form controls ------------------------------------------------------ */
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field > span,
+.field-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+input[type='text'],
+input[type='number'],
+textarea,
+select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input[type='text']:focus,
+input[type='number']:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+input::placeholder,
+textarea::placeholder { color: var(--muted); }
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+input[type='number'] { font-family: var(--mono); }
+input[type='checkbox'] { accent-color: var(--accent); }
+
+/* Range: a lavender track filled with the aurora up to the value (--fill, set by the component). */
+input[type='range'].range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: var(--tap);
+  background: transparent;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue), var(--violet)) 0 0 / var(--fill, 50%) 100% no-repeat, #d9dbf5;
+}
+.range::-moz-range-track { height: 6px; border-radius: 999px; background: #d9dbf5; }
+.range::-moz-range-progress { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--violet)); }
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 2px 8px rgb(79 70 229 / 0.45);
+}
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 2px 8px rgb(79 70 229 / 0.45);
+}
+
+/* Tabs: a recessed track with a raised selection, built from native radios. */
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--well);
+}
+.segmented label {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.segmented label:hover { color: var(--text); }
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.segmented label:has(input:checked) {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(23 37 84 / 0.12), 0 4px 12px -4px rgb(79 70 229 / 0.35);
+}
+.segmented label:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* --- Badges and chips --------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #ecedfd;
+  color: #4338ca;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge.matched, .badge.detected { background: #e1f6fa; color: var(--st-matched); }
+.badge.lost { background: #fef3e2; color: var(--st-lost); }
+.badge.new { background: #fae9fd; color: var(--st-new); }
+.badge.match { background: #e6faf7; color: var(--success); }
+.badge.mismatch { background: #fef3e2; color: var(--warning); }
+.badge app-icon { width: 14px; height: 14px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.chip.ok { color: var(--text); }
+.chip.ok .dot {
+  background: var(--mint);
+  box-shadow: 0 0 0 3px rgb(45 212 191 / 0.22), 0 0 10px rgb(45 212 191 / 0.8);
+}
+.chip.warn { border-color: rgb(154 74 6 / 0.4); color: var(--text); }
+.chip.warn .dot { background: var(--warning); border-radius: 2px; }
+
+/* --- Alerts and notifications ------------------------------------------- */
+
+.alert {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid rgb(185 28 28 / 0.25);
+  background: #fdf1f1;
+  color: var(--text);
+}
+.alert app-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 8px;
+  background: #fde0e0;
+  color: var(--error);
+}
+.alert p { align-self: center; }
+
+/* A running task, shown as a notification with a live pulse. */
+.notification {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.notification::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--aurora);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% { transform: scale(0.6); opacity: 0.6; }
+}
+
+.note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* --- Empty states: a fanned stack of tiles behind one raised icon. ------ */
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 32px 20px;
+  text-align: center;
+}
+.empty-state p:not(.empty-title) { color: var(--text-2); max-width: 46ch; }
+.empty-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.stack {
+  position: relative;
+  width: 120px;
+  height: 84px;
+  margin-bottom: 10px;
+}
+.stack i {
+  position: absolute;
+  left: 30px;
+  top: 6px;
+  width: 60px;
+  height: 72px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.stack i:nth-child(1) { transform: rotate(-14deg) translate(-26px, 6px); background: linear-gradient(160deg, #dbeafe, #fff 70%); }
+.stack i:nth-child(2) { transform: rotate(14deg) translate(26px, 6px); background: linear-gradient(200deg, #fae8ff, #fff 70%); }
+.stack .tile-icon {
+  position: absolute;
+  left: 32px;
+  top: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box, var(--aurora) border-box;
+  box-shadow: 0 14px 28px -12px rgb(79 70 229 / 0.6);
+}
+.stack .tile-icon app-icon { width: 24px; height: 24px; }
+
+/* --- Data tables -------------------------------------------------------- */
+
+.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.data th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.data td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.data tr:last-child td { border-bottom: 0; }
+.data .num {
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- Accordion: native <details>, each a bordered row with a chevron tile. --- */
+
+details.section {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 0 12px;
+}
+details.section + details.section { margin-top: -6px; }
+details.section > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.875rem;
+  list-style: none;
+}
+details.section > summary:hover { color: var(--accent); }
+details.section > summary::-webkit-details-marker { display: none; }
+details.section > summary::after {
+  content: '';
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+details.section[open] { padding-bottom: 12px; }
+details.section[open] > summary::after { transform: rotate(225deg); }
+
+/* Phones: tighter card and table padding so four result columns fit at 360 px. */
+@media (max-width: 599px) {
+  .panel { padding: 4px; }
+  .panel-body { padding: 12px; }
+  .data th,
+  .data td { padding-inline: 4px; }
+}
+
+/* --- Processing skeleton ------------------------------------------------ */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--well);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(139 92 246 / 0.16), transparent);
+  animation: sweep 1.4s linear infinite;
+}
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

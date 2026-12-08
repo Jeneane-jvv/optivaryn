@@ -1,0 +1,40 @@
+# Keep private root documents and hidden local workspaces out of the repository.
+/*.md
+!/README.md
+!/DESIGN_SPECIFICATION.md
+!/RELEASE_NOTES.md
+!/SECURITY.md
+PROJECT_CONTROL.md
+*.local.md
+/.*/
+!/.github/
+!/.vscode/
+
+# Secrets
+.env
+.env.*
+
+# Runtime data: database, uploaded/derived media, downloaded model weights
+backend/data/
+backend/models/
+*.db
+*.db-wal
+*.db-shm
+*.onnx
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Angular (frontend/.gitignore adds Angular-specific rules)
+node_modules/
+dist/
+.angular/
+
+# Editor and OS
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

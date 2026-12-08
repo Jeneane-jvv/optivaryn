@@ -1,0 +1,156 @@
+<h1 class="visually-hidden">Lab</h1>
+
+<section class="banner" aria-labelledby="guide-title">
+  <span class="tile-icon banner-icon"><app-icon [name]="guide().icon" /></span>
+  <div class="banner-text">
+    <h2 id="guide-title">{{ guide().title }}</h2>
+    <p>{{ guide().text }}</p>
+  </div>
+  <ol class="progress" aria-label="Progress">
+    @for (step of steps(); track step.label; let i = $index) {
+      <li [class.done]="step.done" [class.current]="step.current" [attr.aria-current]="step.current ? 'step' : null">
+        <span class="mono">{{ i + 1 }}</span> {{ step.label }}
+        <span class="visually-hidden">{{ step.done ? '(done)' : '' }}</span>
+      </li>
+    }
+  </ol>
+</section>
+
+<div class="lab">
+  <div class="controls">
+    <section class="panel" [class.current]="lab.nextAction() === 'choose' || lab.nextAction() === 'detect'" aria-labelledby="step-image">
+      <div class="panel-head">
+        <span class="step-number" [class.done]="lab.baseline()">1</span>
+        <h2 id="step-image">Image and detection</h2>
+      </div>
+      <div class="panel-body"><app-upload-panel /></div>
+    </section>
+
+    <section class="panel" [class.current]="lab.nextAction() === 'experiment'" aria-labelledby="step-transform">
+      <div class="panel-head">
+        <span class="step-number" [class.done]="lab.experiment()">2</span>
+        <h2 id="step-transform">Transformation</h2>
+      </div>
+      <div class="panel-body"><app-transform-controls /></div>
+      <p class="panel-foot">Transforms a copy. The original image is never modified.</p>
+    </section>
+  </div>
+
+  <section class="panel instrument viewer" aria-labelledby="step-compare">
+    <div class="panel-head">
+      <span class="step-number" [class.done]="lab.experiment()">3</span>
+      <h2 id="step-compare">Compare</h2>
+      <div class="status" aria-live="polite">
+        @if (lab.busy()) {
+          <p class="notification">
+            {{ lab.taskText() }} <span class="mono">{{ lab.elapsedMs() / 1000 | number: '1.1-1' }} s</span>
+          </p>
+        }
+      </div>
+    </div>
+
+    @if (lab.error(); as error) {
+      <div class="alert" role="alert"><app-icon name="alert" /><p>{{ error }}</p></div>
+    }
+
+    @if (lab.media(); as media) {
+      <div class="viewer-body" [class.dimmed]="lab.busy()">
+        <app-compare-viewer
+          [original]="media"
+          [baseline]="lab.baseline()"
+          [experiment]="lab.experiment()"
+          [rows]="rows()"
+          [(selected)]="selected"
+        />
+      </div>
+    } @else if (lab.busy()) {
+      <div class="placeholder skeleton" aria-hidden="true"></div>
+    } @else {
+      <div class="placeholder empty-state">
+        <div class="stack" aria-hidden="true"><i></i><i></i><span class="tile-icon"><app-icon name="detect" /></span></div>
+        <p class="empty-title">Your comparison appears here</p>
+        <p>Choose an image to see the model's detections, then transform a copy and compare the two side by side.</p>
+        <div class="empty-actions">
+          <label class="btn btn-primary">
+            <app-icon name="upload" /> Choose an image
+            <input class="visually-hidden" type="file" accept="image/jpeg,image/png" (change)="onFile($event)" />
+          </label>
+        </div>
+      </div>
+    }
+  </section>
+
+  <div class="results">
+    <section class="panel" aria-labelledby="results-title">
+      <div class="panel-head"><span class="tile-icon"><app-icon name="detect" /></span><h2 id="results-title">Results</h2></div>
+      <div class="panel-body">
+        @if (lab.baseline()) {
+          <app-results-panel
+            [baseline]="lab.baseline()"
+            [experiment]="lab.experiment()"
+            [rows]="rows()"
+            [(selected)]="selected"
+          />
+        } @else {
+          <p class="muted">Run detection to see what the model finds in the original image.</p>
+        }
+      </div>
+    </section>
+
+    @if (lab.experiment(); as exp) {
+      <section class="panel" [class.current]="exp.status === 'draft'" aria-labelledby="step-save">
+        <div class="panel-head">
+          <span class="step-number" [class.done]="exp.status === 'saved'">4</span>
+          <h2 id="step-save">Save</h2>
+        </div>
+        <div class="panel-body">
+          @if (exp.status === 'saved') {
+            <p>
+              <span class="badge match"><app-icon name="check" /> Saved</span>
+              {{ exp.saved_at | date: 'medium' }}
+            </p>
+            <a #openHistory class="btn btn-soft" [routerLink]="['/history', exp.id]"><app-icon name="history" /> Open in history</a>
+          } @else {
+            <label class="field">
+              <span>Notes (optional)</span>
+              <textarea maxlength="2000" [value]="lab.notes()" (input)="onNotes($event)"></textarea>
+            </label>
+            <button type="button" class="btn btn-primary btn-block" [disabled]="lab.busy()" (click)="save()">
+              <app-icon name="save" /> Save experiment
+            </button>
+          }
+        </div>
+        @if (exp.status === 'draft') {
+          <p class="panel-foot">Unsaved drafts older than 24 hours are removed when the server starts.</p>
+        }
+      </section>
+    }
+  </div>
+</div>
+
+<!-- Phones: the next step of the workflow stays within reach (spec 4.3). -->
+<div class="next-action">
+  @switch (lab.nextAction()) {
+    @case ('choose') {
+      <label class="btn btn-primary btn-block">
+        <app-icon name="upload" /> Choose a JPEG or PNG
+        <input class="visually-hidden" type="file" accept="image/jpeg,image/png" [disabled]="lab.busy()" (change)="onFile($event)" />
+      </label>
+    }
+    @case ('detect') {
+      <button type="button" class="btn btn-primary btn-block" [disabled]="lab.busy()" (click)="lab.detect()">
+        <app-icon name="detect" /> Run detection
+      </button>
+    }
+    @case ('experiment') {
+      <button type="button" class="btn btn-primary btn-block" [disabled]="lab.busy()" (click)="lab.runExperiment()">
+        <app-icon name="transform" /> Run experiment
+      </button>
+    }
+    @case ('save') {
+      <button type="button" class="btn btn-primary btn-block" [disabled]="lab.busy()" (click)="save()">
+        <app-icon name="save" /> Save experiment
+      </button>
+    }
+  }
+</div>

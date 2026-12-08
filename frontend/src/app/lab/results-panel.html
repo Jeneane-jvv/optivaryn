@@ -1,0 +1,117 @@
+@if (experiment(); as exp) {
+  <p class="summary">{{ summary() }}</p>
+  <dl class="tally">
+    <div><dt>Before</dt><dd class="mono">{{ exp.baseline.count }}</dd></div>
+    <div><dt>After</dt><dd class="mono">{{ exp.experiment.count }}</dd></div>
+    <div><dt>Matched</dt><dd class="mono">{{ exp.comparison.matched.length }}</dd></div>
+  </dl>
+} @else if (baseline(); as run) {
+  <p class="summary">
+    {{ run.count }} {{ run.count === 1 ? 'detection' : 'detections' }} in
+    <span class="mono">{{ run.inference_ms | number: '1.0-1' }} ms</span>.
+  </p>
+}
+
+@if (rows().length) {
+  <table class="data">
+    <caption class="visually-hidden">Detections. Select a row to highlight its box.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Object</th>
+        @if (experiment()) {
+          <th scope="col" class="num">Before</th>
+          <th scope="col" class="num">After</th>
+          <th scope="col" class="num">Change</th>
+        } @else {
+          <th scope="col" class="num">Confidence</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.key) {
+        <tr [class.selected]="row.key === selected()">
+          <td>
+            <button
+              type="button"
+              class="row-btn"
+              [attr.aria-pressed]="row.key === selected()"
+              (click)="toggle(row.key)"
+            >
+              <i [class]="'swatch ' + row.status" aria-hidden="true"></i>
+              <span class="label">{{ row.label }}</span>
+              @if (experiment()) {
+                <span [class]="'status badge ' + row.status">{{ statusText[row.status] }}</span>
+              }
+            </button>
+          </td>
+          @if (experiment()) {
+            <td class="num">{{ row.baselineScore === null ? '–' : (row.baselineScore | number: '1.2-2') }}</td>
+            <td class="num">{{ row.experimentScore === null ? '–' : (row.experimentScore | number: '1.2-2') }}</td>
+            <td class="num">
+              @if (row.change !== null) {
+                {{ row.change > 0 ? '+' : row.change < 0 ? '−' : '' }}{{ (row.change < 0 ? -row.change : row.change) | number: '1.2-2' }}
+              } @else {
+                –
+              }
+            </td>
+          } @else {
+            <td class="num">{{ row.baselineScore | number: '1.2-2' }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else if (baseline()) {
+  <p class="muted">No predictions from the model's 80 COCO classes met the recorded confidence threshold. See Model and timing for settings.</p>
+}
+
+@if (experiment(); as exp) {
+  <details class="section">
+    <summary>Counts per class</summary>
+    <table class="data">
+      <thead>
+        <tr><th scope="col">Class</th><th scope="col" class="num">Before</th><th scope="col" class="num">After</th></tr>
+      </thead>
+      <tbody>
+        @for (entry of exp.comparison.class_counts | keyvalue; track entry.key) {
+          <tr>
+            <td>{{ entry.key }}</td>
+            <td class="num">{{ entry.value.baseline }}</td>
+            <td class="num">{{ entry.value.experiment }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+}
+
+@if (runs().length) {
+  <details class="section">
+    <summary>Model and timing</summary>
+    <dl class="meta">
+      <dt>Model</dt>
+      <dd>{{ runs()[0].run.model.name }}</dd>
+      <dt>Weights SHA-256</dt>
+      <dd class="hash">{{ runs()[0].run.model.sha256 }}</dd>
+      @for (r of runs(); track r.name) {
+        <dt>Inference, {{ r.name.toLowerCase() }}</dt>
+        <dd class="mono">{{ r.run.inference_ms | number: '1.1-1' }} ms</dd>
+      }
+      @for (entry of runs()[0].run.config | keyvalue; track entry.key) {
+        <dt>{{ entry.key.replaceAll('_', ' ') }}</dt>
+        <dd class="mono">{{ entry.value }}</dd>
+      }
+      @if (experiment(); as exp) {
+        <dt>Match rule</dt>
+        <dd>Same class, IoU ≥ <span class="mono">{{ exp.comparison.iou_threshold }}</span>, one-to-one</dd>
+      }
+    </dl>
+  </details>
+}
+
+@if (baseline()) {
+  <p class="note">
+    Confidence is the model's score, not measured accuracy. Matches show where predictions overlap; they do not
+    confirm object identity.
+  </p>
+}

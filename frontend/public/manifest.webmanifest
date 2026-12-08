@@ -1,0 +1,15 @@
+{
+  "name": "Optivaryn",
+  "short_name": "Optivaryn",
+  "description": "Visual intelligence and reliability laboratory: object detection experiments and SHA-256 file verification.",
+  "start_url": "/lab",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F7FF",
+  "theme_color": "#F4F7FF",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

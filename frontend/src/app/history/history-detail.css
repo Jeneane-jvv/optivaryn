@@ -1,0 +1,33 @@
+:host { display: grid; gap: 16px; }
+
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); justify-self: start; text-decoration: none; }
+.head { display: grid; gap: 4px; }
+.head h1 { overflow-wrap: anywhere; }
+
+.layout { display: grid; gap: 20px; }
+.side { display: grid; gap: 20px; align-content: start; min-width: 0; }
+@media (min-width: 1024px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
+}
+
+.notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.ref { display: grid; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.check { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.875rem; }
+
+.btn-danger { justify-self: start; }
+
+dialog {
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 32px 64px -24px rgb(23 37 84 / 0.5);
+  color: var(--text);
+}
+dialog::backdrop { background: rgb(23 37 84 / 0.45); backdrop-filter: blur(4px); }
+dialog p { margin: 8px 0 20px; color: var(--text-2); }
+.dialog-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 12px;
+  background: #fde9e9; color: var(--error); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
