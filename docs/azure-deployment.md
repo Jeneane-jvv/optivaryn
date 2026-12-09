@@ -10,9 +10,9 @@ SQLite uses WAL and needs reliable local locking and shared memory. App Service'
 
 ## Build and startup
 
-1. Build the Angular production bundle with `npm ci` and `npm run build` in `frontend/`. The build copies the original `frontend/public/optivaryn-demo.mp4` into `frontend/dist/optivaryn/browser/`. Keep that copy in the deployment package so the authenticated app can serve it from `/optivaryn-demo.mp4`.
-2. Prepare a deployment package containing `backend/app/`, `backend/scripts/`, `frontend/dist/optivaryn/browser/`, `frontend/dist/optivaryn/3rdpartylicenses.txt`, `deploy/azure/start.sh`, `NOTICE` and `licenses/` at those paths. Copy `backend/requirements.txt` into the package root for Python build automation. Exclude local data, weights, virtual environments, private engineering files, test fixtures and repository metadata.
-3. Use the App Service Linux Python 3.12 runtime with build automation enabled (`SCM_DO_BUILD_DURING_DEPLOYMENT=true`). Set the startup command to `bash deploy/azure/start.sh`. The script downloads the pinned model if needed, verifies the checksum and starts one Uvicorn worker. [App Service Python configuration](https://learn.microsoft.com/en-us/azure/app-service/configure-language-python)
+1. Check out the reviewed release commit with a clean working tree. Git attributes enforce LF line endings for shell scripts on Windows and Linux. Build the Angular production bundle with `npm ci` and `npm run build` in `frontend/`. The build copies the original `frontend/public/optivaryn-demo.mp4` into `frontend/dist/optivaryn/browser/`.
+2. From the repository root, run `python deploy/azure/package.py <output-zip-outside-repository>` using Python 3.12. For example, in Windows PowerShell with the project's virtual environment: `.\.venv\Scripts\python.exe deploy/azure/package.py "$env:TEMP\optivaryn-release.zip"` (choose an unused ZIP filename). The packager exports committed backend source, startup script, requirements and licences, and includes the built frontend and its licences. It verifies canonical Linux paths, required files, shell line endings, original video bytes and ZIP integrity. Do not use Windows Compress-Archive for the deployment ZIP. Local data, weights, virtual environments, private engineering files, test fixtures and repository metadata are excluded. The frontend must be freshly built from the reviewed commit.
+3. Use the App Service Linux Python 3.12 runtime with build automation enabled (`SCM_DO_BUILD_DURING_DEPLOYMENT=true`). Do not enable `WEBSITE_RUN_FROM_PACKAGE` with Oryx build automation. Set the startup command to `bash "$APP_PATH/deploy/azure/start.sh"`. Oryx sets `APP_PATH` to the extracted application directory. The script downloads the pinned model if needed, verifies the checksum and starts one Uvicorn worker. [App Service Python configuration](https://learn.microsoft.com/en-us/azure/app-service/configure-language-python)
 4. Configure one instance with autoscale disabled for the demo. Set the following application settings, substituting the actual hostname.
 
 | Setting | Example |
@@ -26,9 +26,17 @@ The startup script deliberately disables proxy-header trust. The exact HTTPS ori
 
 The production frontend path defaults to the packaged build. Both temporary paths are dedicated to the app. The model is fetched from its pinned upstream source and is excluded from the package.
 
+## Verification and deployment
+
+The Verify Optivaryn workflow builds and packages on Windows and Linux. On Linux it also installs the pinned runtime dependencies and starts the extracted ZIP with the production startup command, verifying the loaded model, frontend and video range response. Run the same smoke test on Linux with `python deploy/azure/smoke_test.py <output-zip>` after installing `backend/requirements.txt`. CI verifies a Linux process, not the Azure platform itself.
+
+Only deploy a reviewed commit after verification succeeds. Sign in with Azure CLI and select the intended subscription, then use `az webapp deploy --resource-group <group> --name <app> --src-path <output-zip> --type zip --clean true --restart true`. Check the target app name before using clean deployment. Keep basic publishing credentials disabled. [ZIP deployment](https://learn.microsoft.com/en-us/azure/app-service/deploy-zip)
+
+If startup fails, inspect `az webapp log startup list` and `az webapp log startup show` for the specific app and latest failed instance; compare timestamps. Check the Oryx deployment log and archive contents through the authenticated SCM endpoint. Do not treat a successful build or an old successful startup as evidence of current readiness.
+
 ## Access and verification
 
-Enable HTTPS Only. Configure App Service Authentication to require Microsoft Entra sign-in for the UI, assets and API. Restrict the application to the approved tenant and specific principals or assigned users. Keep ingress restricted to the approved reviewer audience. The application itself uses a shared data store. [Microsoft Entra authentication configuration](https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-provider-aad)
+Enable HTTPS Only. Configure App Service Authentication to require Microsoft Entra sign-in for the UI, assets and API. Restrict the application to the approved tenant and specific principals or assigned users. Keep ingress restricted to the approved reviewer audience. For an internet-based test machine, allow its actual public egress IPv4 address with a /32 rule, not its private LAN address (such as 192.168.x.x). Confirm the address from the test machine and account for VPN/proxy or ISP address changes. Keep the unmatched action Deny for IP-restricted tests. Configure the SCM endpoint separately if reviewer network access is broadened; keep SCM limited to authorised deployment access. The application itself uses a shared data store. [Microsoft Entra authentication configuration](https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-provider-aad), [Access restrictions](https://learn.microsoft.com/en-us/azure/app-service/app-service-ip-restrictions)
 
 Before sharing the URL:
 
