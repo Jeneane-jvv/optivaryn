@@ -94,7 +94,7 @@ def validate_image(data: bytes, display_name: str, settings: Settings) -> Valida
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            image = Image.open(io.BytesIO(data))  # reads the header only
+            image = Image.open(io.BytesIO(data), formats=[image_format.upper()])  # allow only validated format
             width, height = image.size
             _check_dimensions(width, height, settings)
             image.load()  # full decode
@@ -277,7 +277,7 @@ def store_original(conn: sqlite3.Connection, settings: Settings, image: Validate
 
 def load_canonical(settings: Settings, row: sqlite3.Row) -> Image.Image:
     """Decode a stored (already validated) image into its canonical form."""
-    with Image.open(media_path(settings, row["stored_name"])) as image:
+    with Image.open(media_path(settings, row["stored_name"]), formats=["JPEG", "PNG"]) as image:
         image.load()
         return to_canonical(image)
 

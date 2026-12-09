@@ -3,7 +3,10 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.responses import FileResponse
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException
+from starlette.responses import Response
+from starlette.staticfiles import StaticFiles
 
 from ..config import Settings
 from ..db import connect
@@ -69,13 +72,41 @@ def read_media(media_id: UUID, conn: Annotated[sqlite3.Connection, Depends(get_c
 
 
 @router.get("/{media_id}/preview")
-def read_preview(
+async def read_preview(
     media_id: UUID,
+    request: Request,
     conn: Annotated[sqlite3.Connection, Depends(get_conn)],
     settings: Annotated[Settings, Depends(get_settings)],
-) -> FileResponse:
+) -> Response:
     """Metadata-free, orientation-corrected preview. Original bytes are never served here."""
-    path = media_path(settings, get_media(conn, media_id.hex)["preview_name"])
-    if not path.is_file():
-        raise ApiError(404, "NOT_FOUND", "The preview file is missing.")
-    return FileResponse(path, media_type="image/jpeg")
+    # A UUID identifies a database record, never an arbitrary filesystem path.
+    # A damaged or manipulated row must not redirect the request to another file.
+    expected = media_id.hex + ".preview.jpg"
+
+    def validate_preview():
+        row = get_media(conn, media_id.hex)
+        if row["preview_name"] != expected:
+            raise ApiError(404, "NOT_FOUND", "The preview file is missing.")
+        root = settings.media_dir.resolve()
+        candidate = root / expected
+        try:
+            path = media_path(settings, expected)
+            if path != candidate or not path.is_file() or candidate.is_symlink():
+                raise ValueError("Invalid preview path")
+        except (ValueError, OSError, RuntimeError):
+            raise ApiError(404, "NOT_FOUND", "The preview file is missing.") from None
+        return root
+
+    root = await run_in_threadpool(validate_preview)
+    # Do not mount the media directory: only the validated preview filename is
+    # passed to the framework's containment-checked static response handler.
+    assets = StaticFiles(directory=root, follow_symlink=False, check_dir=False)
+    try:
+        response = await assets.get_response(expected, request.scope)
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            raise ApiError(404, "NOT_FOUND", "The preview file is missing.") from None
+        raise
+    if response.status_code in (200, 206):
+        response.headers["Content-Type"] = "image/jpeg"
+    return response

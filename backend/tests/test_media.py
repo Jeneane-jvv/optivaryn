@@ -275,3 +275,65 @@ def test_16bit_grayscale_transparency_is_flattened_before_quantisation():
     buffer.seek(0)
     with Image.open(buffer) as image:
         assert list(to_canonical(image).get_flattened_data()) == [(255, 255, 255), (128, 128, 128)]
+
+
+def test_tiff_is_rejected_even_with_jpeg_filename(client, settings):
+    buffer = io.BytesIO()
+    Image.new("I", (64, 48)).save(buffer, format="TIFF")
+    response = upload(client, buffer.getvalue(), "photo.jpg")
+    assert response.status_code == 415
+    assert error_code(response) == "UNSUPPORTED_FORMAT"
+    assert media_files(settings) == []
+
+
+def test_preview_database_path_cannot_expose_other_files(client, settings):
+    from app.db import connect
+
+    first = upload(client, make_jpeg()).json()
+    second = upload(client, make_png(), "second.png", PNG_HEADERS).json()
+    conn = connect(settings.db_path)
+    try:
+        for name in ("../optivaryn.db", second["id"] + ".jpg", first["id"] + ".jpg", "other.preview.jpg"):
+            conn.execute("UPDATE media SET preview_name = ? WHERE id = ?", (name, first["id"]))
+            response = client.get(f"/api/media/{first['id']}/preview")
+            assert response.status_code == 404
+            assert error_code(response) == "NOT_FOUND"
+    finally:
+        conn.close()
+
+
+def test_preview_symlink_cannot_expose_original(client, settings):
+    import pytest
+
+    media = upload(client, make_jpeg()).json()
+    original = settings.media_dir / (media["id"] + ".jpg")
+    preview = settings.media_dir / (media["id"] + ".preview.jpg")
+    preview.unlink()
+    try:
+        preview.symlink_to(original)
+    except (OSError, NotImplementedError):
+        pytest.skip("Creating symbolic links is unavailable for this account")
+    response = client.get(f"/api/media/{media['id']}/preview")
+    assert response.status_code == 404
+    assert error_code(response) == "NOT_FOUND"
+
+
+def test_preview_missing_file_returns_json_404(client, settings):
+    media = upload(client, make_jpeg()).json()
+    (settings.media_dir / (media["id"] + ".preview.jpg")).unlink()
+    response = client.get(f"/api/media/{media['id']}/preview")
+    assert response.status_code == 404
+    assert error_code(response) == "NOT_FOUND"
+
+
+def test_preview_supports_range_requests(client):
+    media = upload(client, make_jpeg()).json()
+    url = f"/api/media/{media['id']}/preview"
+    full = client.get(url)
+    partial = client.get(url, headers={"Range": "bytes=0-7"})
+    assert full.status_code == 200
+    assert partial.status_code == 206
+    assert partial.content == full.content[:8]
+    assert partial.headers["content-type"] == "image/jpeg"
+    assert partial.headers["cache-control"] == "no-store"
+    assert partial.headers["content-range"] == f"bytes 0-7/{len(full.content)}"

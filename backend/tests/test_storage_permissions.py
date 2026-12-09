@@ -9,11 +9,21 @@ from pathlib import Path
 
 def _powershell(path, script):
     # Use the Windows system PowerShell rather than executing a PATH lookup.
-    executable = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    import ctypes
+    from ctypes import wintypes
+
+    get_system_directory = ctypes.WinDLL("kernel32", use_last_error=True).GetSystemDirectoryW
+    get_system_directory.argtypes = [wintypes.LPWSTR, wintypes.UINT]
+    get_system_directory.restype = wintypes.UINT
+    buffer = ctypes.create_unicode_buffer(32768)
+    length = get_system_directory(buffer, len(buffer))
+    if not 0 < length < len(buffer):
+        raise ctypes.WinError(ctypes.get_last_error())
+    executable = Path(buffer.value) / "WindowsPowerShell/v1.0/powershell.exe"
     return subprocess.run(
         [str(executable), "-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference='Stop'; " + script],
         env={**os.environ, "OPTIVARYN_ACL_TEST_PATH": str(path)},
-        check=True, capture_output=True, text=True, timeout=30,
+        shell=False, check=True, capture_output=True, text=True, timeout=30,
     ).stdout
 
 

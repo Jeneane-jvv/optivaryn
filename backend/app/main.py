@@ -65,7 +65,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (health.router, media.router, experiments.router, integrity.router):
         app.include_router(router)
     if settings.frontend_dir is not None and (settings.frontend_dir / "index.html").is_file():
-        app.include_router(frontend_router(settings.frontend_dir))  # last: only paths the API does not claim
+        root = settings.frontend_dir.resolve()
+        for private_dir in (settings.data_dir, settings.models_dir):
+            private = private_dir.resolve()
+            if private.is_relative_to(root) or root.is_relative_to(private):
+                raise ValueError("Frontend build and private storage directories must not overlap")
+        # Last: only paths the API does not claim. Build assets must be trusted.
+        app.include_router(frontend_router(root))
     return app
 
 

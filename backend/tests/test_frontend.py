@@ -132,3 +132,33 @@ def test_icon_notice_is_served_with_browser_assets(site, build_dir):
     assert response.status_code == 200
     assert response.text == "ISC License and MIT License"
     assert response.headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize("path", ["/%2e%2e%2fsecret.txt", "/%2e%2e%5csecret.txt", "/C:%5csecret.txt"])
+def test_ambiguous_asset_paths_are_rejected(site, path):
+    response = site.get(path)
+    assert response.status_code == 404
+    assert b"outside the build folder" not in response.content
+
+
+def test_static_symlink_and_shell_cannot_escape_build(site, build_dir):
+    secret = build_dir.parent / "secret.txt"
+    link = build_dir / "escape.txt"
+    try:
+        link.symlink_to(secret)
+    except (OSError, NotImplementedError):
+        pytest.skip("Creating symbolic links is unavailable for this account")
+    assert b"outside the build folder" not in site.get("/escape.txt").content
+    index = build_dir / "index.html"
+    index.unlink()
+    index.symlink_to(secret)
+    for url in ("/", "/lab", "/index.html"):
+        response = site.get(url)
+        assert response.status_code == 404
+        assert b"outside the build folder" not in response.content
+
+
+@pytest.mark.parametrize("directory", ["data_dir", "models_dir"])
+def test_private_storage_cannot_overlap_frontend_build(settings, build_dir, directory):
+    with pytest.raises(ValueError, match="must not overlap"):
+        create_app(replace(settings, frontend_dir=build_dir, **{directory: build_dir / "private"}))
