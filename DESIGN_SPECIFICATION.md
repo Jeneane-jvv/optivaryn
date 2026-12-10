@@ -448,7 +448,7 @@ Startup cleanup runs in three independent phases. Each database deletion has its
 
 | Boundary | Control |
 |---|---|
-| Network | Uvicorn binds to `127.0.0.1`. There is no authentication, so it must **never be exposed publicly**. Hosted demos require an external authentication and access boundary |
+| Network | Local Uvicorn binds to `127.0.0.1`. Azure binds within the managed hosting environment. There is no built-in authentication, so the backend must **never be exposed directly to untrusted callers**. Hosted demos require an external authentication and access boundary |
 | Host and origin | Host header must parse and name an allowed host (`localhost`, `127.0.0.1`). State-changing requests that carry an Origin must match the API's own origin or an explicitly allowed one, compared by scheme, host and port (default: the Angular development server `http://localhost:4200` and `http://127.0.0.1:4200`). `null`, other ports and other schemes are rejected (403); malformed values get 400. No CORS headers, no wildcards |
 | Mobile access | A phone's `localhost` is the phone itself, so it cannot reach the PC that way. Under WSL2, LAN access additionally needs Windows-side forwarding and a firewall rule. Use an authenticated HTTPS environment for remote access |
 | Request size | ASGI middleware runs before routing and parsing:<br>• rejects `Content-Length` over the limit with 413 without reading the body;<br>• when there is no or an untrustworthy `Content-Length`, counts bytes as they arrive and stops at the first body event exceeding the limit;<br>• limits: 10 MB for upload and verify, 64 KB for everything else.<br>No multipart parsing, no spooled temporary files |
@@ -629,9 +629,9 @@ There are three destinations: **Lab · Integrity · History**.
 ## 5. Known limitations
 
 - **Detection scope:** limited to the 80 COCO classes. No accuracy is measured, because there is no ground truth.
-- **Single user, local only.** No authentication, so not suitable for public exposure.
+- **Single user or restricted hosted demonstration.** No built-in authentication or per-user isolation, so not suitable for unrestricted public exposure. Hosting-layer controls are required; see the [Azure deployment guide](docs/azure-deployment.md).
 - **Formats:** JPEG and PNG only. No HEIC, WebP or video.
-- **Metadata:** stored originals may contain EXIF/GPS. They are local only and never served for display.
+- **Metadata:** stored originals may contain EXIF/GPS. They are stored on the backend host and never served for display.
 - **Retention:** runs only at startup. Expired drafts persist until the next restart.
 - **Timing and reproducibility:**
   - Inference time depends on the machine.
@@ -644,3 +644,9 @@ There are three destinations: **Lab · Integrity · History**.
 A 6000 × 6000 test image processed with Gaussian blur (σ 10) took 1.74 s for the experiment and reached 866 MB peak resident memory on the development machine. The process with the model loaded used approximately 354 MB before that experiment. These are local observations. Hosted capacity must account for the runtime, request buffering and platform overhead.
 
 Heavy image operations share one admission gate per process. Run one worker and one instance for the current design so each request shares that gate and uses the same SQLite database and media directory. SQLite uses WAL, short explicit transactions and a busy timeout. Persistent installations require storage with supported SQLite locking and shared-memory semantics. Any future multi-user or multi-instance design needs a separate review of authentication, data isolation, persistence and resource limits.
+
+## Hosted deployment status
+
+On 10 December 2026, Optivaryn v0.1.0 was successfully deployed to Azure App Service (Linux, Python 3.12, Basic B1, South Africa North). An authorised Microsoft Entra sign-in reached the live interface, which reported the YOLOX-S model loaded. The hosted demonstration is access-restricted and available by arrangement. Cloud acceptance testing is in progress: an image upload attempt was unsuccessful; the cause is not yet established. Full hosted workflow, negative access, playback and resource testing remain outstanding.
+
+The deployment package, startup configuration and verification procedure are defined in the [Azure deployment guide](docs/azure-deployment.md). The [Verify Optivaryn workflow](https://github.com/Jeneane-jvv/optivaryn/actions/runs/48418115342) passed on the deployed source commit. Local performance observations above are not Azure performance measurements.

@@ -1,10 +1,14 @@
 # Preparing an authenticated Azure demo
 
-Optivaryn has been verified on local Linux. This configuration targets Linux App Service with a single Python 3.12 worker. Azure startup, access control, filesystem semantics, playback and performance remain to be verified on an approved instance.
+Optivaryn has been verified on local Linux. This configuration targets Linux App Service with a single Python 3.12 worker.
+
+On 10 December 2026, Optivaryn v0.1.0 was successfully deployed to Azure App Service (Linux, Python 3.12, Basic B1, South Africa North). An authorised Microsoft Entra sign-in reached the live interface, which reported the YOLOX-S model loaded. The hosted demonstration is access-restricted and available by arrangement. Cloud acceptance testing is in progress: an image upload attempt was unsuccessful; the cause is not yet established. Full hosted workflow, negative access, playback and resource testing remain outstanding.
+
+The deployed source is commit `e97ca27`. The [Verify Optivaryn workflow](https://github.com/Jeneane-jvv/optivaryn/actions/runs/48418115342) passed on that commit. Negative access tests, filesystem semantics, playback and performance remain to be verified on Azure.
 
 ## Capacity and storage
 
-The largest local test used approximately 866 MB peak resident memory with a 6000 × 6000 image. Basic B1 (1.75 GB) is a candidate for a disposable demo, subject to a load check under App Service and current regional pricing. B2 (3.5 GB) provides more memory if the measured headroom is insufficient. Obtain a quote for one instance in the actual deployment region and billing currency, including any logging or transfer costs, before selecting a plan. [Linux App Service pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/linux/)
+The largest local test used approximately 866 MB peak resident memory with a 6000 × 6000 image. Basic B1 (1.75 GB) is the tier used for the initial restricted Azure demonstration; successful startup does not establish adequate memory headroom under load. A load check under App Service and current regional pricing remain relevant. B2 (3.5 GB) provides more memory if the measured headroom is insufficient. Obtain a quote for one instance in the actual deployment region and billing currency, including any logging or transfer costs, before selecting a plan. [Linux App Service pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/linux/)
 
 SQLite uses WAL and needs reliable local locking and shared memory. App Service's persistent content share must be kept outside the SQLite data path. For an authenticated, disposable demo use instance-local temporary storage for both SQLite and media. Data can disappear on restart or instance replacement. If durable history is required, use one Azure Linux VM with a locally attached managed disk and equivalent authenticated ingress, subject to approval. [App Service filesystem](https://learn.microsoft.com/en-us/azure/app-service/operating-system-functionality), [SQLite WAL](https://www.sqlite.org/wal.html)
 

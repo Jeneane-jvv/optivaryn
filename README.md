@@ -8,6 +8,12 @@ Designed and developed by **Jeneane Jansen van Vuuren**
 
 Optivaryn is a full-stack application for investigating how image conditions affect computer vision predictions and verifying digital file integrity against trusted references. It brings controlled visual experiments, local AI inference and SHA-256 verification into a single workspace.
 
+## Project status
+
+On 10 December 2026, Optivaryn v0.1.0 was successfully deployed to Azure App Service (Linux, Python 3.12, Basic B1, South Africa North). An authorised Microsoft Entra sign-in reached the live interface, which reported the YOLOX-S model loaded. The hosted demonstration is access-restricted and available by arrangement. Cloud acceptance testing is in progress: an image upload attempt was unsuccessful; the cause is not yet established. Full hosted workflow, negative access, playback and resource testing remain outstanding.
+
+The deployed source is commit `e97ca27`. The [Verify Optivaryn workflow](https://github.com/Jeneane-jvv/optivaryn/actions/runs/48418115342) passed the backend and frontend verification, Windows/Linux packaging and Linux packaged startup smoke test. The [CodeQL workflow](https://github.com/Jeneane-jvv/optivaryn/actions/runs/48418115442) also completed successfully. These checks do not establish full cloud acceptance or model accuracy.
+
 ## Project demonstration
 
 [![Watch the Optivaryn narrated demonstration](docs/screenshots/lab-comparison.png)](frontend/public/optivaryn-demo.mp4?raw=true)
@@ -29,7 +35,7 @@ Optivaryn is a full-stack application for investigating how image conditions aff
 - **Integrity:** register a trusted image or SHA-256 fingerprint, verify candidate files and review match/mismatch history.
 - **History:** save, retrieve and delete experiments while retaining media that other saved records still use.
 - **Responsive interface:** Angular progressive web application with keyboard-accessible controls and an offline application shell.
-- **Local inference:** CPU-based computer vision; no external AI API or API key is required.
+- **Local inference:** CPU-based inference on the backend host (local or cloud); no external AI API or API key is required.
 
 ### Integrity verification
 
@@ -139,9 +145,9 @@ Automated tests cover image validation, inference, transformations, matching, AP
 - YOLOX-S covers 80 COCO classes. Incorrect classifications and missed detections are possible; confidence is not measured accuracy. There is no ground-truth accuracy benchmark. The pinned model's exact colour-channel contract has not been independently established.
 - Integrity verifies file bytes against a supplied reference; it does not establish authenticity, intent or provenance.
 - Image analysis supports JPEG and PNG up to 10 MiB and 36 megapixels. Original uploads retain their bytes and may contain location metadata; use non-sensitive files.
-- The application is intended for a trusted, local single-user environment. It has no built-in API authentication or per-user data isolation. Do not expose it directly to the internet or an untrusted local network.
+- The application is intended for a trusted single-user environment or a restricted hosted demonstration. It has no built-in API authentication or per-user data isolation. Do not expose its backend directly to untrusted callers.
 - The offline PWA loads the application shell; inference, history and verification require the backend. Physical-device mobile compatibility has not been verified.
-- Azure deployment requires a separately verified authenticated hosting boundary and suitable storage. See the [Azure deployment guide](docs/azure-deployment.md). Cloud deployment has not yet been verified.
+- The Azure demo uses hosting-layer Microsoft Entra authentication and IP access restrictions. Runtime storage is temporary: history can disappear after restart or instance replacement. Full cloud acceptance and negative access tests are pending. See the [Azure deployment guide](docs/azure-deployment.md).
 
 See [security guidance](SECURITY.md) and [release notes](RELEASE_NOTES.md).
 

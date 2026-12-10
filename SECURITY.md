@@ -22,4 +22,4 @@ The frontend build directory is trusted deployment configuration and must be sep
 
 Share suspected vulnerabilities privately with the repository owner through GitHub private vulnerability reporting if it is enabled. Otherwise, use an existing private contact channel to request a reporting route. Include the affected version, impact and reproducible observations using disposable data. Keep private images, tokens and other sensitive details out of public issues.
 
-Optivaryn has local security checks and automated regression coverage. Hosted identity, filesystem behaviour and operational controls require separate verification.
+Optivaryn has local security checks and automated regression coverage. On 10 December 2026, Azure deployment succeeded and an authorised Microsoft Entra sign-in reached the application through its IP-restricted hosting boundary. Unauthorised identity and API access tests, hosted filesystem behaviour and operational controls still require separate verification. Cloud acceptance is incomplete, including investigation of an unsuccessful image upload. No claim of complete hosted security validation is made.

@@ -4,7 +4,7 @@
 
 Created by **Jeneane Jansen van Vuuren**.
 
-Initial portfolio release for controlled image experimentation, computer vision comparison and digital file integrity verification.
+Initial portfolio version for controlled image experimentation, computer vision comparison and digital file integrity verification. Cloud-hosted demonstration deployed; final hosted acceptance and formal release tagging are pending.
 
 ## Included functionality
 
@@ -18,18 +18,29 @@ Initial portfolio release for controlled image experimentation, computer vision 
 
 ## Verification evidence
 
+Verified deployment source: commit `e97ca27`. See the [Verify Optivaryn workflow](https://github.com/Jeneane-jvv/optivaryn/actions/runs/48418115342) and [CodeQL workflow](https://github.com/Jeneane-jvv/optivaryn/actions/runs/48418115442).
+
 | Check | Observed result |
 | --- | --- |
-| Windows backend regression before final pagination and retention corrections | 212 passed, 0 failed |
-| Native Windows storage permission tests | 2 passed (included in the backend total above) |
-| Frontend regression after final functional corrections | 45 passed, 0 failed |
-| Production frontend build after final functional corrections | Successful |
-| Desktop acceptance | Image upload, inference, transformation, comparison, save, History retrieval, Integrity MATCH and MISMATCH demonstrated |
+| Backend regression (Linux CI) | Passed |
+| Frontend regression and production build (Windows and Linux CI) | Passed |
+| Deployment package validation (Windows and Linux CI) | Passed |
+| Linux packaged startup smoke test | Passed: model loaded, frontend served and video range response verified |
+| CodeQL workflow | Successful |
+| Local desktop acceptance | Image upload, inference, transformation, comparison, save, History retrieval, Integrity MATCH and MISMATCH demonstrated |
+| Azure deployment and startup (10 December 2026) | Successful |
+| Authorised Azure sign-in and live interface | Demonstrated; model reported loaded |
+| Cloud image upload | Unsuccessful test attempt; cause not yet established |
+| Full cloud acceptance | Pending |
 
-The final backend suite contains 217 test cases; its complete result must be confirmed before tagging. The prior backend run reported one dependency deprecation warning. This evidence concerns the software's tested behaviour, not model accuracy.
+These results describe tested software behaviour, not measured recognition accuracy. They do not establish the absence of vulnerabilities.
+
+## Deployment engineering
+
+The cross-platform ZIP packager, Git LF enforcement for shell scripts, archive validation and extracted Linux startup smoke test correct the observed deployment failures involving Windows-style ZIP paths and CRLF shell scripts. The Azure startup command uses the Oryx application path. See the [Azure deployment guide](docs/azure-deployment.md).
 
 ## Release boundary
 
-Local, trusted single-user demonstration only. The detector may miss or misclassify objects; no formal accuracy benchmark exists. API authentication and per-user isolation are not implemented. Hosted deployment requires authentication, access restriction and separate verification. Physical-device mobile testing is outstanding. Third-party attribution and model provenance are documented in [NOTICE](NOTICE) and the [technical specification](DESIGN_SPECIFICATION.md).
+Trusted local single-user operation or a restricted hosted demonstration only. The detector may miss or misclassify objects; no formal accuracy benchmark exists. API authentication and per-user isolation are not implemented. Hosted deployment requires external authentication and access restrictions. Temporary Azure storage is not durable. Physical-device mobile testing and full hosted acceptance remain outstanding. Third-party attribution and model provenance are documented in [NOTICE](NOTICE) and the [technical specification](DESIGN_SPECIFICATION.md).
 
 See the [README](README.md) for the demonstration, setup and operating instructions.
